@@ -43,16 +43,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.study.wanandroid.ui.AuthViewModel
-import com.study.wanandroid.ui.component.ContentBottomBar
 import com.study.wanandroid.R
 import com.study.wanandroid.ui.theme.WanAndroidTheme
 
 @Composable
 fun MineScreen(
     modifier: Modifier = Modifier,
-    viewModel: AuthViewModel,
-    currentRoute: String?,
-    bottomBarOnClick: (String) -> Unit
+    viewModel: AuthViewModel
 ) {
     val accountInfo by viewModel.accountInfo.collectAsState()
 
@@ -72,13 +69,7 @@ fun MineScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            ContentBottomBar(
-                currentRoute = currentRoute,
-                onClick = { route -> bottomBarOnClick(route) }
-            )
-        }
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
             modifier = Modifier

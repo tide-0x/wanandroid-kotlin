@@ -94,7 +94,7 @@ class PersistentCookieJar(context: Context) : CookieJar {
             cookieFile.bufferedReader().useLines { lines ->
                 lines.forEach { line ->
                     // 使用 Cookie.parse 还原
-                    Cookie.Companion.parse(dummyUrl, line)?.let { cookie ->
+                    Cookie.parse(dummyUrl, line)?.let { cookie ->
                         val host = cookie.domain // 或者直接用固定 url.host
                         val currentCookies = cookieStore.getOrPut(host) { mutableListOf() }
                         // 避免重复加载

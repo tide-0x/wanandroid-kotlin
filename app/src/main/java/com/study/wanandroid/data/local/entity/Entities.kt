@@ -58,7 +58,7 @@ data class CategoryEntity(
             entity = CategoryEntity::class,
             parentColumns = [DbConstants.COL_CAT_ID],
             childColumns = [DbConstants.COL_FAV_CATEGORY_ID],
-            onDelete = ForeignKey.Companion.SET_NULL
+            onDelete = ForeignKey.SET_NULL
         )
     ],
     indices = [

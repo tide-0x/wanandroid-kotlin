@@ -33,31 +33,22 @@ import com.study.wanandroid.R
 import com.study.wanandroid.data.remote.dto.ArticleDetail
 import com.study.wanandroid.ui.component.ArticleItem
 import com.study.wanandroid.ui.component.Banner
-import com.study.wanandroid.ui.component.ContentBottomBar
 
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    currentRoute: String?,
-    bottomBarOnClick: (route: String) -> Unit,
     searchOnClick: () -> Unit
 ) {
     Scaffold(
-        modifier = Modifier.Companion
+        modifier = Modifier
             .fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             HomeScreenTopBar(searchOnClick)
-        },
-        bottomBar = {
-            ContentBottomBar(
-                currentRoute = currentRoute,
-                onClick = { route -> bottomBarOnClick(route) }
-            )
         }
     ) { paddingValues ->
         HomeScreenContent(
-            modifier = Modifier.Companion.padding(paddingValues),
+            modifier = Modifier.padding(paddingValues),
             viewModel = viewModel
         )
     }
@@ -79,7 +70,7 @@ private fun HomeScreenTopBar(
                 }
             ) {
                 Icon(
-                    modifier = Modifier.Companion
+                    modifier = Modifier
                         .size(30.dp),
                     imageVector = Icons.Default.Search,
                     contentDescription = stringResource(R.string.search),
@@ -101,7 +92,7 @@ private fun HomeScreenContent(modifier: Modifier, viewModel: HomeViewModel) {
         modifier = modifier.fillMaxSize()
     ) {
         LazyColumn(
-            modifier = Modifier.Companion
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 0.dp)
         ) {
@@ -109,7 +100,7 @@ private fun HomeScreenContent(modifier: Modifier, viewModel: HomeViewModel) {
             //轮播图
             item {
                 Box(
-                    modifier = Modifier.Companion
+                    modifier = Modifier
                         .height(180.dp)
                         .fillMaxWidth()
                 ) {
@@ -141,10 +132,10 @@ private fun HomeScreenContent(modifier: Modifier, viewModel: HomeViewModel) {
                 is LoadState.Loading -> {
                     item {
                         Box(
-                            modifier = Modifier.Companion
+                            modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(16.dp),
-                            contentAlignment = Alignment.Companion.Center
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(text = "加载中...")
                         }
@@ -154,14 +145,14 @@ private fun HomeScreenContent(modifier: Modifier, viewModel: HomeViewModel) {
                 is LoadState.Error -> {
                     item {
                         Box(
-                            modifier = Modifier.Companion
+                            modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(16.dp),
-                            contentAlignment = Alignment.Companion.Center
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "加载失败，点击重试",
-                                modifier = Modifier.Companion.clickable(onClick = { lazyPagingItems.retry() })
+                                modifier = Modifier.clickable(onClick = { lazyPagingItems.retry() })
                             )
                         }
                     }
@@ -175,9 +166,9 @@ private fun HomeScreenContent(modifier: Modifier, viewModel: HomeViewModel) {
         when (lazyPagingItems.loadState.refresh) {
             is LoadState.Loading -> {
                 Box(
-                    modifier = Modifier.Companion
+                    modifier = Modifier
                         .fillMaxSize(),
-                    contentAlignment = Alignment.Companion.Center
+                    contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
                 }
@@ -185,13 +176,13 @@ private fun HomeScreenContent(modifier: Modifier, viewModel: HomeViewModel) {
 
             is LoadState.Error -> {
                 Box(
-                    modifier = Modifier.Companion
+                    modifier = Modifier
                         .fillMaxSize(),
-                    contentAlignment = Alignment.Companion.Center
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "加载失败，点击重试",
-                        modifier = Modifier.Companion.clickable(onClick = { lazyPagingItems.retry() })
+                        modifier = Modifier.clickable(onClick = { lazyPagingItems.retry() })
                     )
                 }
             }

@@ -1,10 +1,14 @@
 package com.study.wanandroid.data.repository
 
 import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import com.study.wanandroid.common.toPlainText
 import com.study.wanandroid.data.local.dao.CategoryDao
 import com.study.wanandroid.data.local.dao.CategoryWithCount
@@ -72,7 +76,7 @@ class FavoriteRepository(
             //情况二：刚收藏还没上传，又点取消(收藏->取消)
             favoriteDao.deleteById(userId, article.articleId)
             //取消之前的WorkManager任务，防止重复发请求
-            WorkManager.Companion.getInstance(context).cancelUniqueWork("add_${userId}_${article.articleId}")
+            WorkManager.getInstance(context).cancelUniqueWork("add_${userId}_${article.articleId}")
         } else if (local.remoteSyncState == RemoteSyncState.SYNCED) {
             //情况三：正常取消收藏
             favoriteDao.markAsPendingDelete(userId, article.articleId)
@@ -185,6 +189,14 @@ class FavoriteRepository(
         val request = OneTimeWorkRequestBuilder<FavoriteSyncWorker>() // 统一用一个 Worker 处理
             .setInputData(data)
             .addTag("user_$userId")
+            //断网时任务挂起不执行，联网后自动触发，避免离线空转重试
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+            )
+            //指数退避：首次失败 10s 后重试，之后 20s、40s...封顶 5 分钟
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
             .build()
 
         /**
@@ -195,7 +207,7 @@ class FavoriteRepository(
         val uniqueWorkName =
             if (isAdd) "add_${userId}_${articleId}" else "delete_${userId}_${articleId}"
 
-        WorkManager.Companion.getInstance(context).enqueueUniqueWork(
+        WorkManager.getInstance(context).enqueueUniqueWork(
             uniqueWorkName,
             ExistingWorkPolicy.REPLACE,
             request

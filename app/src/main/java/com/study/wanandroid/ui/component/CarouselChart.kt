@@ -2,7 +2,6 @@ package com.study.wanandroid.ui.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -30,7 +29,10 @@ import coil.request.ImageRequest
 import com.study.wanandroid.ui.home.BannerState
 import com.study.wanandroid.common.customTab
 import com.study.wanandroid.data.remote.dto.BannerImage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 //轮播图（无状态组件：状态与重试回调由调用方传入）
 @Composable
@@ -51,10 +53,10 @@ fun Banner(
 
         is BannerState.Error -> {
             Box(
-                modifier = Modifier.Companion
+                modifier = Modifier
                     .fillMaxSize()
                     .clickable { onRetry() },
-                contentAlignment = Alignment.Companion.Center
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "加载失败，点击重试",
@@ -79,11 +81,11 @@ fun BannerHorizontalPager(images: List<BannerImage>, autoScrollDuration: Long = 
     val lifecycleOwner = LocalLifecycleOwner.current
     val isResumed by lifecycleOwner.lifecycle.currentStateAsState()
     Box(
-        modifier = Modifier.Companion.fillMaxSize(),
-        contentAlignment = Alignment.Companion.BottomCenter
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.BottomCenter
     ) {
         HorizontalPager(
-            modifier = Modifier.Companion.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             state = pagerState,
             //contentPadding = PaddingValues(horizontal = 10.dp),
             //pageSpacing = 16.dp
@@ -91,27 +93,42 @@ fun BannerHorizontalPager(images: List<BannerImage>, autoScrollDuration: Long = 
             val realIndex = page % actualCount
             BannerCard(
                 bannerImage = images[realIndex],
-                modifier = Modifier.Companion.fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             )
         }
         DotIndicators(
             pageCount = actualCount,
             currentPage = pagerState.currentPage % actualCount,
-            modifier = Modifier.Companion.padding(bottom = 10.dp)
+            modifier = Modifier.padding(bottom = 10.dp)
         )
     }
 
-    //用户滑动/自动轮播
-    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
-    LaunchedEffect(
-        key1 = isDragged,//boolean,从一个布尔值变为另一个布尔值时重启
-        key2 = isResumed
-    ) {
-        if (!isDragged && isResumed == Lifecycle.State.RESUMED) {
-            while (true) {
-                delay(timeMillis = autoScrollDuration)
-                //virtualCount足够大，可以直接+1
-                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+    //修复：页面被频繁切换/销毁时，PagerState 可能残留"半页偏移"（同时露出两张图），
+    //且该分数偏移会被 rememberSaveable 保存并恢复。进入时若发现偏移不为 0，先对齐回整页。
+    LaunchedEffect(Unit) {
+        if (pagerState.currentPageOffsetFraction != 0f) {
+            pagerState.scrollToPage(pagerState.currentPage)
+        }
+    }
+
+    //自动轮播：只在前后台切换时重启，不再绑 isDragged
+    //（绑 isDragged 会在手指按下/抬起的瞬间取消正在进行的翻页动画，动画中断就停在两张图中间）
+    LaunchedEffect(isResumed) {
+        if (isResumed != Lifecycle.State.RESUMED) return@LaunchedEffect
+        while (true) {
+            delay(timeMillis = autoScrollDuration)
+            //用户正在拖动或惯性滑动时跳过这一轮，避免程序动画和手势抢滚动
+            if (!pagerState.isScrollInProgress) {
+                try {
+                    //virtualCount足够大，可以直接+1
+                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                } catch (e: CancellationException) {
+                    //被取消（切页面、退到后台）时把位置归位，防止长期停在半页状态
+                    withContext(NonCancellable) {
+                        pagerState.scrollToPage(pagerState.currentPage)
+                    }
+                    throw e
+                }
             }
         }
     }
@@ -119,7 +136,7 @@ fun BannerHorizontalPager(images: List<BannerImage>, autoScrollDuration: Long = 
 }
 
 @Composable
-fun BannerCard(bannerImage: BannerImage, modifier: Modifier = Modifier.Companion) {
+fun BannerCard(bannerImage: BannerImage, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Card(
         modifier = modifier
@@ -134,8 +151,8 @@ fun BannerCard(bannerImage: BannerImage, modifier: Modifier = Modifier.Companion
                 .crossfade(true)//在请求成功完成时启用淡入淡出动画
                 .build(),
             contentDescription = bannerImage.desc,
-            contentScale = ContentScale.Companion.Crop,//Crop 保持比例并填满容器
-            modifier = Modifier.Companion.fillMaxSize()
+            contentScale = ContentScale.Crop,//Crop 保持比例并填满容器
+            modifier = Modifier.fillMaxSize()
         )
     }
 }
@@ -144,19 +161,19 @@ fun BannerCard(bannerImage: BannerImage, modifier: Modifier = Modifier.Companion
 fun DotIndicators(
     pageCount: Int,
     currentPage: Int,
-    modifier: Modifier = Modifier.Companion
+    modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.Companion.CenterVertically
+        verticalAlignment = Alignment.CenterVertically
     ) {
         repeat(pageCount) { iteration ->
             val color = if (currentPage == iteration) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
 
             Canvas(
-                modifier = Modifier.Companion
+                modifier = Modifier
                     .size(12.dp)
                     .padding(horizontal = 2.dp),
                 onDraw = {

@@ -59,24 +59,24 @@ fun ArticleItem(
             .clickable { customTab(context, articleDetail.link) }
     ) {
         Row(
-            modifier = Modifier.Companion
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(12.dp),
-            verticalAlignment = Alignment.Companion.CenterVertically
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
-                modifier = Modifier.Companion
+                modifier = Modifier
                     .weight(1f)
                     .padding(1.dp)
             ) {
                 Text(
                     text = titleText,
                     style = MaterialTheme.typography.titleMedium,
-                    overflow = TextOverflow.Companion.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
                     minLines = 2
                 )
-                Spacer(modifier = Modifier.Companion.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = if (articleDetail.author.isNotBlank()) stringResource(
                         R.string.author,
@@ -84,7 +84,7 @@ fun ArticleItem(
                     ) else stringResource(R.string.share_user, articleDetail.shareUser),
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
-                    overflow = TextOverflow.Companion.Ellipsis,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             IconButton(
@@ -104,8 +104,8 @@ fun ArticleItem(
                     imageVector = Icons.Filled.Favorite,
                     contentDescription = stringResource(R.string.collect),
                     tint = if (isCollected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.Companion
-                        .align(Alignment.Companion.CenterVertically)
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
                         .size(30.dp)
                 )
             }

@@ -60,7 +60,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.study.wanandroid.common.toPlainText
-import com.study.wanandroid.ui.component.ContentBottomBar
 import com.study.wanandroid.R
 import com.study.wanandroid.common.ToastUtils
 import com.study.wanandroid.common.customTab
@@ -71,9 +70,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CollectScreen(
     modifier: Modifier = Modifier,
-    viewModel: CollectViewModel,
-    currentRoute: String?,
-    bottomBarOnClick: (String) -> Unit
+    viewModel: CollectViewModel
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -156,12 +153,6 @@ fun CollectScreen(
                             }
                         }
                     }
-                )
-            },
-            bottomBar = {
-                ContentBottomBar(
-                    currentRoute = currentRoute,
-                    onClick = { route -> bottomBarOnClick(route) }
                 )
             }
         ) { paddingValues ->

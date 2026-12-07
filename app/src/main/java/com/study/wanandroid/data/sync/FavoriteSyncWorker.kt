@@ -26,7 +26,7 @@ class FavoriteSyncWorker(
             return@withContext Result.failure()
         }
 
-        val dao = AppDatabase.Companion.getInstance().favoriteDao()
+        val dao = AppDatabase.getInstance().favoriteDao()
         val api = RetrofitClient.apiService
 
         //2.获取本地记录，确认状态是否还需要同步
