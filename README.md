@@ -11,11 +11,11 @@
 
 ## 下载
 
-前往 [Releases](../../releases) 下载 `WanAndroid-v1.0.0.apk` 直接安装。
+前往 [Releases](../../releases) 下载 `WanAndroid-v1.0.1.apk` 直接安装。
 
 | 项目 | 说明 |
 | --- | --- |
-| 版本 | 1.0.0（versionCode 1） |
+| 版本 | 1.0.1（versionCode 2） |
 | 包名 | `com.study.wanandroid` |
 | 系统要求 | Android 7.0（API 24）及以上 |
 | 安装包大小 | 约 8.6 MB |
