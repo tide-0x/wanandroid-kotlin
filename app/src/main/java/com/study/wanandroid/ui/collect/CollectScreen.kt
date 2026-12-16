@@ -64,6 +64,7 @@ import com.study.wanandroid.R
 import com.study.wanandroid.common.ToastUtils
 import com.study.wanandroid.common.customTab
 import com.study.wanandroid.data.local.entity.FavoriteArticleEntity
+import com.study.wanandroid.data.local.entity.RemoteSyncState
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -404,6 +405,18 @@ fun FavoriteArticleItem(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                // 待同步且上传失败过：把失败原因显示出来，让用户知道这条还没同步成功
+                if (article.remoteSyncState == RemoteSyncState.PENDING_ADD &&
+                    !article.lastError.isNullOrBlank()
+                ) {
+                    Text(
+                        text = "待同步：${article.lastError}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             // 放到其他分类或取消收藏
             IconButton(
