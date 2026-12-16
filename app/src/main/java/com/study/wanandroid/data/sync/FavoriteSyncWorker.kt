@@ -93,6 +93,8 @@ class FavoriteSyncWorker(
                                 dao.deleteById(userId, articleId)
                                 Result.success()
                             } else {
+                                // 添加时 404：文章不存在或接口路径失效，记录错误便于 UI 提示
+                                dao.setLastError(userId, articleId, "文章不存在或接口不可用")
                                 Result.failure()
                             }
                         }
