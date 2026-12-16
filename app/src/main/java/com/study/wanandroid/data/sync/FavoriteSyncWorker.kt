@@ -66,8 +66,11 @@ class FavoriteSyncWorker(
 
                 val response = api.removeFavorite(articleId)
                 if (response.errorCode == 0) {
-                    //请求成功，物理删除本地记录
-                    dao.deleteById(userId, articleId)
+                    // 请求发出期间用户可能又点了收藏（状态已变成 PENDING_ADD），
+                    // 回包后必须重读状态：仍是 PENDING_DELETE 才删本地，否则保留记录交给 add 任务
+                    if (dao.getFavorite(userId, articleId)?.remoteSyncState == RemoteSyncState.PENDING_DELETE) {
+                        dao.deleteById(userId, articleId)
+                    }
                     return@withContext Result.success()
                 } else if (response.errorCode == -1001) {
                     dao.setLastError(userId, articleId, response.errorMsg)
@@ -90,7 +93,10 @@ class FavoriteSyncWorker(
                         404 -> {
                             // 如果取消收藏时返回 404，说明服务端早就没这个数据了，视为成功
                             if (!isAdd) {
-                                dao.deleteById(userId, articleId)
+                                // 回包期间用户可能又收藏了，只有仍是 PENDING_DELETE 才删本地
+                                if (dao.getFavorite(userId, articleId)?.remoteSyncState == RemoteSyncState.PENDING_DELETE) {
+                                    dao.deleteById(userId, articleId)
+                                }
                                 Result.success()
                             } else {
                                 // 添加时 404：文章不存在或接口路径失效，记录错误便于 UI 提示
